@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valentine’s Quiz 💘</title>
+  <style>
+    :root{
+      --bg: #ffd6e7;      /* soft pink */
+      --card: #ffffffcc;  /* translucent white */
+      --text: #2b2b2b;
+      --accent: #ff4d88;
+      --accent2: #ff7aa8;
+      --shadow: 0 10px 30px rgba(0,0,0,.12);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(circle at 20% 10%, #fff 0 10%, transparent 30%),
+                  radial-gradient(circle at 80% 30%, #fff 0 10%, transparent 30%),
+                  radial-gradient(circle at 40% 90%, #fff 0 8%, transparent 25%),
+                  var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .wrap{
+      width: min(880px, 100%);
+      display: grid;
+      gap: 18px;
+    }
+
+    header{
+      text-align: center;
+      padding: 12px 10px 0;
+    }
+    h1{
+      margin: 0;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: .5px;
+    }
+    .sub{
+      margin: 8px 0 0;
+      opacity: .85;
+      font-size: 16px;
+    }
+
+    .card{
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,.6);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(16px, 3vw, 24px);
+    }
+
+    .progress{
+      display:flex;
+      align-items:center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .bar{
+      height: 10px;
+      background: rgba(255,255,255,.6);
+      border-radius: 999px;
+      overflow: hidden;
+      flex:1;
+      border: 1px solid rgba(0,0,0,.05);
+    }
+    .bar > div{
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 999px;
+      transition: width .25s ease;
+    }
+
+    .q-title{
+      font-size: 20px;
+      margin: 6px 0 14px;
+      line-height: 1.25;
+    }
+
+    .q-image{
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      border-radius: 14px;
+      display:none;
+      margin: 0 0 14px;
+      border: 1px solid rgba(0,0,0,.08);
+    }
+
+    .choices{
+      display:grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .choice{
+      display:flex;
+      gap: 12px;
+      align-items:flex-start;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(0,0,0,.08);
+      background: rgba(255,255,255,.75);
+      cursor: pointer;
+      transition: transform .08s ease, box-shadow .08s ease, border-color .08s ease;
+      user-select: none;
+    }
+    .choice:hover{
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(0,0,0,.08);
+      border-color: rgba(255,77,136,.45);
+    }
+    .choice input{
+      margin-top: 3px;
+      accent-color: var(--accent);
+      transform: scale(1.1);
+    }
+    .choice span{
+      line-height: 1.25;
+    }
+
+    .actions{
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    button{
+      border: none;
+      padding: 12px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .08s ease, opacity .08s ease;
+      font-size: 15px;
+    }
+    button:active{ transform: scale(.98); }
+    button[disabled]{ opacity: .55; cursor:not-allowed; }
+
+    .btn-secondary{
+      background: rgba(255,255,255,.85);
+      border: 1px solid rgba(0,0,0,.08);
+    }
+    .btn-primary{
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      color: white;
+      box-shadow: 0 10px 22px rgba(255,77,136,.25);
+    }
+
+    .hint{
+      font-size: 14px;
+      opacity: .85;
+    }
+
+    /* Landing screen */
+    .landing{
+      text-align:center;
+      padding: 28px 18px;
+    }
+    .landing h2{
+      margin: 0 0 16px;
+      font-size: clamp(24px, 3.5vw, 36px);
+    }
+    .landing p{
+      margin: 8px 0 20px;
+      font-size: 16px;
+      opacity: .88;
+    }
+    .name-input{
+      width: 100%;
+      max-width: 320px;
+      padding: 14px 16px;
+      font-size: 16px;
+      border: 2px solid rgba(0,0,0,.1);
+      border-radius: 999px;
+      background: rgba(255,255,255,.9);
+      text-align: center;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    .name-input:focus{
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255,77,136,.15);
+    }
+    .landing .btn-primary{
+      margin-top: 16px;
+      min-width: 160px;
+    }
+    .error-message{
+      display:none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255,77,136,.08);
+      border: 1px solid rgba(255,77,136,.2);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Answer Review screen */
+    .review{
+      display:none;
+      padding: 20px 18px;
+    }
+    .review h2{
+      text-align:center;
+      margin: 0 0 20px;
+      font-size: clamp(22px, 3.5vw, 32px);
+    }
+    .answer-item{
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.75);
+      border: 1px solid rgba(0,0,0,.06);
+    }
+    .answer-q{
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 14px;
+      color: var(--accent);
+    }
+    .answer-a{
+      font-size: 15px;
+      opacity: .9;
+    }
+
+    /* Crunching animation screen */
+    .crunching{
+      display:none;
+      text-align:center;
+      padding: 30px 18px;
+    }
+    .crunching h2{
+      margin: 0 0 20px;
+      font-size: clamp(22px, 3.5vw, 32px);
+    }
+    .counter{
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 900;
+      color: var(--accent);
+      margin: 20px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .crunch-bar{
+      height: 16px;
+      background: rgba(255,255,255,.6);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,.05);
+      margin: 24px 0;
+    }
+    .crunch-bar > div{
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 999px;
+      transition: width 3s ease-out;
+    }
+
+    /* Result screen */
+    .result{
+      display:none;
+      text-align:center;
+      padding: 26px 18px;
+    }
+    .result h2{
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3.5vw, 36px);
+    }
+    .big{
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 900;
+      color: var(--accent);
+      margin: 6px 0 14px;
+    }
+    .valentine-card{
+      margin-top: 14px;
+      padding: 16px 14px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.82);
+      border: 1px solid rgba(0,0,0,.08);
+    }
+    .valentine-card p{ margin: 8px 0; }
+    /* Animation keyframes */
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.3); }
+    }
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx, 0), var(--ty, -100px)) scale(1.5); opacity: 0; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px) rotate(-5deg); }
+      75% { transform: translateX(10px) rotate(5deg); }
+    }
+    @keyframes redFlash {
+      0%, 100% { background-color: var(--bg); }
+      50% { background-color: #ff4d4d; }
+    }
+
+    .hearts-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .hearts-burst span {
+      position: absolute;
+      font-size: 30px;
+      animation: float 2s ease-out forwards;
+    }
+
+    /* Romantic overlay and roses */
+    .dim-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      z-index: 5;
+      display: none;
+      pointer-events: none;
+    }
+
+    @keyframes roseFloat {
+      0%, 100% {
+        transform: translateY(-50%);
+      }
+      50% {
+        transform: translateY(-40%);
+      }
+    }
+
+    @keyframes roseFloatRight {
+      0%, 100% {
+        transform: translateY(-50%) scaleX(-1);
+      }
+      50% {
+        transform: translateY(-40%) scaleX(-1);
+      }
+    }
+
+    @keyframes roseShake {
+      0%, 100% {
+        rotate: -2deg;
+      }
+      50% {
+        rotate: 2deg;
+      }
+    }
+
+    .rose {
+      position: fixed;
+      width: 195px; /* 30% bigger than 150px */
+      height: auto;
+      z-index: 6;
+      display: none;
+      pointer-events: none;
+      opacity: 0.9;
+      animation: roseShake 3s ease-in-out infinite;
+    }
+    .rose-left {
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      animation: roseFloat 4s ease-in-out infinite, roseShake 3s ease-in-out infinite;
+    }
+    .rose-right {
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%) scaleX(-1);
+      animation: roseFloatRight 4s ease-in-out infinite, roseShake 3s ease-in-out infinite;
+    }
+    @media (max-width: 768px) {
+      .rose {
+        width: 104px; /* 30% bigger than 80px */
+      }
+      .rose-left {
+        left: 5px;
+      }
+      .rose-right {
+        right: 5px;
+      }
+    }
+
+    .footer{
+      text-align:center;
+      font-size: 12px;
+      opacity: .7;
+      padding-bottom: 6px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Dim overlay for romantic effect -->
+  <div class="dim-overlay" id="dimOverlay"></div>
+
+  <!-- Roses for Valentine question -->
+  <img src="https://i.giphy.com/41ivwcfPksyW8dqzCY.webp" alt="Rose" class="rose rose-left" id="roseLeft">
+  <img src="https://i.giphy.com/41ivwcfPksyW8dqzCY.webp" alt="Rose" class="rose rose-right" id="roseRight">
+
+  <div class="wrap">
+    <header>
+      <h1>Valentine's Quiz 💘</h1>
+      <p class="sub">A tiny love test… with a guaranteed perfect score.</p>
+    </header>
+
+    <main class="card" id="quizCard" aria-live="polite">
+      <!-- Landing Page -->
+      <div class="landing" id="landingArea">
+        <h2>HELLO MY LOVEY! 💝</h2>
+        <p>Since Valentine's day is approaching, I've decided to make this just for you.
+			I want you to feel how special you are to me, and I wanna know what would make you happiest on our day. 
+			(pls don't cringe hehe mwa :3)</p>
+        <div>
+          <input
+            type="text"
+            class="name-input"
+            id="nameInput"
+            placeholder="Enter your name"
+            autocomplete="off"
+          />
+          <button class="btn-primary" id="enterBtn" type="button">Enter Quiz ✨</button>
+          <div class="error-message" id="errorMessage">
+            This quiz isn't for you... hoe! 💅<br>
+            <span style="font-size: 14px; opacity: 0.8;">Try again if you're the special one 😏</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Content (hidden initially) -->
+      <div id="quizContent" style="display:none;">
+        <div class="progress">
+          <div>Question <span id="qNum">1</span>/6</div>
+          <div class="bar" aria-hidden="true"><div id="barFill"></div></div>
+        </div>
+
+        <div id="questionArea">
+          <div class="q-title" id="qText"></div>
+          <img class="q-image" id="qImage" alt="Question image" />
+          <form class="choices" id="choicesForm"></form>
+
+          <div class="actions">
+            <button class="btn-secondary" id="prevBtn" type="button">← Back</button>
+            <div class="hint" id="hintText">Pick an answer to continue 💗</div>
+            <button class="btn-primary" id="nextBtn" type="button" disabled>Next →</button>
+          </div>
+        </div>
+
+        <div class="review" id="reviewArea">
+          <h2>Your Answers 💝</h2>
+          <div id="answersContainer"></div>
+          <div class="actions" style="justify-content:center; margin-top: 20px;">
+            <button class="btn-primary" id="crunchBtn" type="button">Find My Perfect Match 💘</button>
+          </div>
+        </div>
+
+        <div class="crunching" id="crunchingArea">
+          <h2>Analyzing Your Responses...</h2>
+          <p style="opacity:.85; margin-bottom:10px;">Searching through potential matches</p>
+          <div class="counter" id="counterDisplay">8,000,000,000</div>
+          <div class="crunch-bar"><div id="crunchBarFill"></div></div>
+          <button class="btn-primary" id="revealBtn" type="button" style="display:none;">Click to Reveal Your Match 💖</button>
+        </div>
+
+        <div class="result" id="resultArea">
+          <h2>Your Results 💌</h2>
+          <div class="big" id="matchText"></div>
+          <div class="valentine-card">
+            <p id="resultLine">No notes. Absolute perfection. ✨</p>
+
+            <!-- Hidden Valentine Question (revealed on button click) -->
+            <div id="valentineQuestion" style="display:none;">
+              <img src="https://media1.tenor.com/m/CGQOSjUZ6ggAAAAd/corazon-de-minion-minion.gif" alt="Minion heart" style="width: 200px; border-radius: 12px; margin: 12px 0;">
+              <p id="valentineQuestionText" style="font-weight:800; font-size: 18px; margin-top: 12px;"></p>
+              <button class="btn-primary" id="yesBtn" type="button">YES! 💖</button>
+              <p id="yesMessage" style="display:none; margin-top: 12px; font-weight:700;"></p>
+            </div>
+
+            <!-- Reveal Button -->
+            <div class="actions" style="justify-content:center; margin-top: 16px;">
+              <button class="btn-primary" id="revealValentineBtn" type="button">Reveal Question 💝</button>
+            </div>
+          </div>
+
+          <div class="actions" style="justify-content:center; margin-top: 18px;">
+            <button class="btn-secondary" id="restartBtn" type="button">Restart</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div class="footer">Made with love 💗</div>
+  </div>
+
+  <script>
+    /**
+     * ✅ CONFIGURATION: Set the target name for the quiz
+     */
+    const TARGET_NAME = "faith"; // faith
+    const SENDER_NAME = "pia"; // ur forever bebi
+
+    /**
+     * ✅ EDIT HERE: Customize questions, answers, and which option is "correct".
+     * - image: set to "" to hide, or use a URL/path (e.g., "images/q1.jpg")
+     * - correctIndex: 0-based index of the right answer
+     */
+    const quizData = [
+      {
+        id: "q1",
+        question: "What food do you like me to treat you?",
+        image: "", // e.g. "images/comfort-food.jpg" or "https://..."
+        options: ["Pizza", "Pasta", "Sushi", "Japanese rice bowl", "Rice meals", "Fast food", "Takoyaki"],
+        correctIndex: 0,
+        bounceBacks: {
+          2: "smacking lips, before smacking lips...",
+          4: "This is supposed to be a bougie dinner Ma'am",
+          6: "hands gonna get messy eh..."
+        }
+      },
+      {
+        id: "q2",
+        question: "What dessert do you like? (except from me :p)",
+        image: "",
+        options: ["Dubai chewy cookie", "Ice cream", "Croffles", "Cake", "Doughnut", "Pastries", "Chocolate"],
+        correctIndex: 1,
+        bounceBacks: {
+          2: "no quilt for you tonight.",
+          4: "maybe next year ;)"
+        },
+        sweetNotes: {
+          5: "the best food I've ever had ;)"
+        }
+      },
+      {
+        id: "q3",
+        question: `If I would give you a gift, what would it be?`,
+        image: "",
+        options: ["Boquet of flowers", "Gift box", "Huge teddy bear","Handmade gifts", "Sumthing useful"],
+        correctIndex: 4
+      },
+      {
+        id: "q4",
+        question: "I'm planning to ask you for a movie night if that's okay with you. If yes, what movie would you like to watch?",
+        image: "",
+        options: ["50 First Dates", "How to lose a guy in 10 days", "13 Going on 30", "27 dresses", "A movie of your choice"],
+        correctIndex: 0
+      },
+      {
+        id: "q5",
+        question: `What time do you pefer?`,
+        image: "",
+        options: ["8pm", "9pm", "10pm", "11pm"],
+        correctIndex: 3
+      },
+      {
+        id: "q6",
+        question: `How much do you love your bebe? HIHIHI`,
+        image: "",
+        options: ["SAUR MUCHIE", "SUBRA MAN UY", "WAB NA WABBBBB", "67676767%"],
+        correctIndex: 3
+      }
+    ];
+
+    /**
+     * ✅ Behavior toggles
+     * - If you want the score to matter, set ALWAYS_PERFECT to false.
+     * - If you want it always to say 100% match (as requested), keep true.
+     */
+    const ALWAYS_PERFECT = true;
+
+    // ------- App state -------
+    let currentIndex = 0;
+    const answers = new Array(quizData.length).fill(null);
+
+    // ------- Landing Elements -------
+    const landingArea = document.getElementById("landingArea");
+    const quizContent = document.getElementById("quizContent");
+    const nameInput = document.getElementById("nameInput");
+    const enterBtn = document.getElementById("enterBtn");
+    const errorMessage = document.getElementById("errorMessage");
+
+    // ------- Romantic Elements -------
+    const dimOverlay = document.getElementById("dimOverlay");
+    const roseLeft = document.getElementById("roseLeft");
+    const roseRight = document.getElementById("roseRight");
+
+    // ------- Quiz Elements -------
+    const qNum = document.getElementById("qNum");
+    const barFill = document.getElementById("barFill");
+    const qText = document.getElementById("qText");
+    const qImage = document.getElementById("qImage");
+    const choicesForm = document.getElementById("choicesForm");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const hintText = document.getElementById("hintText");
+
+    const questionArea = document.getElementById("questionArea");
+    const reviewArea = document.getElementById("reviewArea");
+    const answersContainer = document.getElementById("answersContainer");
+    const crunchBtn = document.getElementById("crunchBtn");
+    const crunchingArea = document.getElementById("crunchingArea");
+    const counterDisplay = document.getElementById("counterDisplay");
+    const crunchBarFill = document.getElementById("crunchBarFill");
+    const revealBtn = document.getElementById("revealBtn");
+    const resultArea = document.getElementById("resultArea");
+    const resultLine = document.getElementById("resultLine");
+    const valentineQuestion = document.getElementById("valentineQuestion");
+    const revealValentineBtn = document.getElementById("revealValentineBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const yesMessage = document.getElementById("yesMessage");
+    const restartBtn = document.getElementById("restartBtn");
+    const valentineQuestionText = document.getElementById("valentineQuestionText");
+    const matchText = document.getElementById("matchText");
+
+    // Set dynamic text based on sender name
+    valentineQuestionText.textContent = `Soooo, Ms. Faith Garcia, will you be my forever Valentine? 💘`;
+    yesMessage.textContent = `LAM KO NAMANG YES TALAGA EME. LOVE U SO SOOO MUCHIE! <333`;
+    matchText.textContent = `You're a 100% match for ${'Pia'}.`;
+
+    // ------- Render helpers -------
+    function renderQuestion() {
+      const q = quizData[currentIndex];
+      qNum.textContent = String(currentIndex + 1);
+      barFill.style.width = `${((currentIndex) / quizData.length) * 100}%`;
+
+      qText.textContent = q.question;
+
+      // image (optional)
+      if (q.image && q.image.trim().length > 0) {
+        qImage.src = q.image;
+        qImage.style.display = "block";
+      } else {
+        qImage.removeAttribute("src");
+        qImage.style.display = "none";
+      }
+
+      // choices
+      choicesForm.innerHTML = "";
+      q.options.forEach((opt, i) => {
+        const id = `${q.id}_opt_${i}`;
+        const label = document.createElement("label");
+        label.className = "choice";
+        label.setAttribute("for", id);
+
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = q.id;
+        input.id = id;
+        input.value = i;
+
+        if (answers[currentIndex] === i) input.checked = true;
+
+        input.addEventListener("change", () => {
+          answers[currentIndex] = i;
+          nextBtn.disabled = false;
+          hintText.textContent = currentIndex === quizData.length - 1
+            ? "Ready for the big reveal 💘"
+            : "Nice choice 😌";
+          updateNextButtonLabel();
+        });
+
+        const span = document.createElement("span");
+        span.textContent = opt;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        choicesForm.appendChild(label);
+      });
+
+      prevBtn.disabled = currentIndex === 0;
+
+      // next enabled only if an option selected
+      nextBtn.disabled = answers[currentIndex] === null;
+      hintText.textContent = answers[currentIndex] === null
+        ? "Pick an answer to continue 💗"
+        : (currentIndex === quizData.length - 1 ? "Ready for the big reveal 💘" : "Nice choice 😌");
+
+      updateNextButtonLabel();
+    }
+
+    function updateNextButtonLabel() {
+      if (currentIndex === quizData.length - 1) {
+        nextBtn.textContent = "See your results →";
+      } else {
+        nextBtn.textContent = "Next →";
+      }
+    }
+
+    function calculateScore() {
+      let correct = 0;
+      for (let i = 0; i < quizData.length; i++) {
+        if (answers[i] === quizData[i].correctIndex) correct++;
+      }
+      return { correct, total: quizData.length };
+    }
+
+    function showReview() {
+      barFill.style.width = `100%`;
+      questionArea.style.display = "none";
+      reviewArea.style.display = "block";
+
+      // Populate answers
+      answersContainer.innerHTML = "";
+      quizData.forEach((q, i) => {
+        const answerIndex = answers[i];
+        const answerText = answerIndex !== null ? q.options[answerIndex] : "Not answered";
+
+        const item = document.createElement("div");
+        item.className = "answer-item";
+        item.innerHTML = `
+          <div class="answer-q">Q${i + 1}: ${q.question}</div>
+          <div class="answer-a">${answerText}</div>
+        `;
+        answersContainer.appendChild(item);
+      });
+    }
+
+    function startCrunching() {
+      reviewArea.style.display = "none";
+      crunchingArea.style.display = "block";
+
+      // Start progress bar animation
+      setTimeout(() => {
+        crunchBarFill.style.width = "100%";
+      }, 100);
+
+      // Animate counter from 8 billion to 1
+      const duration = 3000; // 3 seconds
+      const start = 8000000000;
+      const end = 1;
+      const startTime = Date.now();
+
+      const animateCounter = () => {
+        const now = Date.now();
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Exponential easing for more dramatic effect
+        const easedProgress = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(start - (start - end) * easedProgress);
+
+        counterDisplay.textContent = current.toLocaleString();
+
+        if (progress < 1) {
+          requestAnimationFrame(animateCounter);
+        } else {
+          counterDisplay.textContent = "1";
+          // Show reveal button after animation
+          setTimeout(() => {
+            revealBtn.style.display = "inline-block";
+          }, 500);
+        }
+      };
+
+      animateCounter();
+    }
+
+    function showResults() {
+      crunchingArea.style.display = "none";
+      resultArea.style.display = "block";
+
+      const { correct, total } = calculateScore();
+
+      if (ALWAYS_PERFECT) {
+        resultLine.textContent = "No notes. Absolute perfection. ✨";
+      } else {
+        const pct = Math.round((correct / total) * 100);
+        resultLine.textContent = `You got ${correct}/${total} (${pct}%). But in my heart: 100%. 💖`;
+      }
+
+      // Reset Valentine question and show reveal button
+      valentineQuestion.style.display = "none";
+      revealValentineBtn.parentElement.style.display = "flex";
+      yesMessage.style.display = "none";
+
+      // Hide romantic elements initially
+      dimOverlay.style.display = "none";
+      roseLeft.style.display = "none";
+      roseRight.style.display = "none";
+    }
+
+    function restart() {
+      currentIndex = 0;
+      for (let i = 0; i < answers.length; i++) answers[i] = null;
+
+      questionArea.style.display = "block";
+      reviewArea.style.display = "none";
+      crunchingArea.style.display = "none";
+      resultArea.style.display = "none";
+      revealBtn.style.display = "none";
+      crunchBarFill.style.width = "0%";
+      valentineQuestion.style.display = "none";
+      revealValentineBtn.parentElement.style.display = "flex";
+      yesMessage.style.display = "none";
+      dimOverlay.style.display = "none";
+      roseLeft.style.display = "none";
+      roseRight.style.display = "none";
+      nextBtn.disabled = true;
+      renderQuestion();
+    }
+
+    // ------- Landing Page Logic -------
+    function checkName() {
+      const enteredName = nameInput.value.trim();
+
+      if (enteredName.toLowerCase() === TARGET_NAME.toLowerCase()) {
+        // Correct name - show quiz
+        landingArea.style.display = "none";
+        quizContent.style.display = "block";
+        errorMessage.style.display = "none";
+        renderQuestion(); // Initialize the quiz
+      } else {
+        // Wrong name - show error with red flash
+        errorMessage.style.display = "block";
+
+        // Flash red background
+        document.body.style.animation = "redFlash 0.5s ease";
+
+        // Remove animation after it completes
+        setTimeout(() => {
+          document.body.style.animation = "";
+        }, 500);
+
+        nameInput.value = "";
+        nameInput.focus();
+      }
+    }
+
+    enterBtn.addEventListener("click", checkName);
+
+    nameInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        checkName();
+      }
+    });
+
+    // ------- Events -------
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      const currentQ = quizData[currentIndex];
+      const selectedAnswer = answers[currentIndex];
+
+      // Check for sweet notes (show positive message but allow progression)
+      if (currentQ.sweetNotes && currentQ.sweetNotes[selectedAnswer] !== undefined) {
+        hintText.textContent = currentQ.sweetNotes[selectedAnswer];
+        hintText.style.color = "var(--accent)";
+        hintText.style.fontWeight = "700";
+
+        // Reset after proceeding
+        setTimeout(() => {
+          hintText.style.color = "";
+          hintText.style.fontWeight = "";
+          hintText.textContent = "Pick an answer to continue 💗";
+        }, 2000);
+
+        // Proceed after showing the note
+        setTimeout(() => {
+          if (currentIndex === quizData.length - 1) {
+            showReview();
+          } else {
+            currentIndex++;
+            renderQuestion();
+          }
+        }, 1500);
+        return;
+      }
+
+      // Check for bounce backs (Q1, Q2, Q3)
+      if (currentQ.bounceBacks && currentQ.bounceBacks[selectedAnswer] !== undefined) {
+        // Show bounce back message
+        hintText.textContent = currentQ.bounceBacks[selectedAnswer];
+        hintText.style.color = "var(--accent)";
+        hintText.style.fontWeight = "700";
+
+        // Reset after a moment
+        setTimeout(() => {
+          hintText.style.color = "";
+          hintText.style.fontWeight = "";
+        }, 2500);
+        return; // Don't proceed
+      }
+
+      // Special check for Q3 - must select "All of the above"
+      if (currentIndex === 2) { // Q3 (0-indexed)
+        const correctAnswer = quizData[currentIndex].correctIndex;
+
+        if (selectedAnswer !== correctAnswer) {
+          // Fun bounceback!
+          hintText.textContent = "Hmmm not quite ;)";
+          hintText.style.color = "var(--accent)";
+          hintText.style.fontWeight = "700";
+
+          // Reset after a moment
+          setTimeout(() => {
+            hintText.style.color = "";
+            hintText.style.fontWeight = "";
+          }, 2500);
+          return; // Don't proceed
+        }
+      }
+
+      // If last question -> show review
+      if (currentIndex === quizData.length - 1) {
+        showReview();
+        return;
+      }
+      currentIndex++;
+      renderQuestion();
+    });
+
+    crunchBtn.addEventListener("click", startCrunching);
+
+    revealBtn.addEventListener("click", showResults);
+
+    revealValentineBtn.addEventListener("click", () => {
+      // Hide reveal button and show Valentine question
+      revealValentineBtn.parentElement.style.display = "none";
+      valentineQuestion.style.display = "block";
+
+      // Show roses without dimming
+      roseLeft.style.display = "block";
+      roseRight.style.display = "block";
+    });
+
+    yesBtn.addEventListener("click", () => {
+      yesMessage.style.display = "block";
+
+      // Create floating hearts animation
+      const heartsBurst = document.createElement("div");
+      heartsBurst.className = "hearts-burst";
+      document.body.appendChild(heartsBurst);
+
+      const hearts = ["💖", "💘", "💞", "💕", "💓", "💗", "❤️", "💝"];
+      const buttonRect = yesBtn.getBoundingClientRect();
+
+      // Create 20 floating hearts
+      for (let i = 0; i < 20; i++) {
+        const heart = document.createElement("span");
+        heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        heart.style.left = buttonRect.left + buttonRect.width / 2 + "px";
+        heart.style.top = buttonRect.top + buttonRect.height / 2 + "px";
+
+        // Random direction
+        const angle = (Math.random() * 360) * (Math.PI / 180);
+        const distance = 50 + Math.random() * 100;
+        heart.style.setProperty("--tx", Math.cos(angle) * distance + "px");
+        heart.style.setProperty("--ty", Math.sin(angle) * distance - 100 + "px");
+
+        heart.style.animationDelay = (i * 0.05) + "s";
+        heartsBurst.appendChild(heart);
+      }
+
+      // Shake animation on the card
+      const card = document.querySelector(".valentine-card");
+      card.style.animation = "shake 0.5s ease";
+
+      setTimeout(() => {
+        heartsBurst.remove();
+        card.style.animation = "";
+      }, 2000);
+
+      // Simple emoji burst near message
+      const burst = document.createElement("div");
+      burst.textContent = "💖💘💞💕💓💗";
+      burst.style.fontSize = "28px";
+      burst.style.marginTop = "10px";
+      burst.style.animation = "heartPulse 1s ease infinite";
+      yesMessage.insertAdjacentElement("afterend", burst);
+      setTimeout(() => burst.remove(), 2000);
+    });
+
+    restartBtn.addEventListener("click", restart);
+
+    // ------- Init -------
+    // Don't render question immediately - wait for name verification
+    // renderQuestion() will be called after name is verified (when quiz content is shown)
+  </script>
+</body>
+</html>
